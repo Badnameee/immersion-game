@@ -60,6 +60,10 @@ I wanted that game but with more flexibility, interactions, and a different expe
   - Allows for some basic communication before learning words
   - Also prevents you from getting killed (See [Random Ideas](#random-ideas))
 
+### Barebones Demo
+- Have headers representing hypothetical situations, then dialogue on screen, recode from that
+- Just to test difficulty and core mechanics
+
 # Phases
 
 ### Get dialogue working
