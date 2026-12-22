@@ -36,6 +36,8 @@ I wanted that game but with more flexibility, interactions, and a different expe
   - Can use SVO/SOV (or unknown to MC)
 - Hints? idk, seems meh
 - Second ending: MC overthrows government somehow, could make it more fulfilling than just surviving
+- I want to utilize radicals into helping understand meaning
+  - So, use random radicals but combine them in a predictable way
 
 <br>
 
@@ -48,7 +50,8 @@ I wanted that game but with more flexibility, interactions, and a different expe
 
 ### Marking Down Translations
 - You have a notebook, any symbol seen in dialogue will show up there
-- Hover to see translation, click to change
+- Note is on right, click to make translation show on left
+- Translation is entry, so user can edit
 
 ### Dialogue
 - Have translation show above native text (see AliensRock)
@@ -73,3 +76,4 @@ I wanted that game but with more flexibility, interactions, and a different expe
 - Dialogue bubble
   - Have native text and (toggleable) translation
   - First develop nine-slicing for pgm (InboundShovel)
+- Notebook
