@@ -11,6 +11,7 @@ I wanted that game but with more flexibility, interactions, and a different expe
 ### Core Ideas
 - 2D PLEASE NO 3D DONT KILL YOURSELF
 - Every game, symbols are different for replayability
+  - Utilize radicals to help users infer meanings
 - Open world
 - There will be different types of interactions
   - The wording will be different
@@ -36,8 +37,6 @@ I wanted that game but with more flexibility, interactions, and a different expe
   - Can use SVO/SOV (or unknown to MC)
 - Hints? idk, seems meh
 - Second ending: MC overthrows government somehow, could make it more fulfilling than just surviving
-- I want to utilize radicals into helping understand meaning
-  - So, use random radicals but combine them in a predictable way
 
 <br>
 

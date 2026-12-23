@@ -3,5 +3,8 @@ librt==0.17.0
 mypy==2.5.0
 mypy_extensions==1.2.0
 pathspec==1.1.1
-ruff==0.17.7
+pyglet==2.1.14
+pyglet-gamemaker==2.1.0a1
+PyYAML==6.0.3
+ruff==0.17.8
 typing_extensions==4.16.0

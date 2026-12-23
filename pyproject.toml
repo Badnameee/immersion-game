@@ -1,55 +1,5 @@
-[build-system]
-requires = ["hatchling >= 1.27", "hatch-vcs"]
-build-backend = "hatchling.build"
-
-[tool.hatch.version]
-source = "vcs"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "_version.py"
-
-[tool.hatch.build.targets.sdist]
-exclude = [
-	"/.github",
-	"/media",
-	".gitignore",
-	"/docs",
-	"/.ruff_cache",
-	"/dist",
-]
-
-[tool.hatch.build.targets.wheel]
-only-packages = true
-
-[project]
-name = "immersion-game"
-dynamic = ["version"]
-dependencies = [
-	"pyglet-gamemaker>=2.0.0"
-]
-authors = [
-	{ name="Steven Robles", email="stevenrrobles13@gmail.com" }
-]
-description = "a game based on deciphering a foreign language through immersion, with some plot of course."
-readme = "README.md"
-requires-python = ">=3.10"
-classifiers = [
-	"Programming Language :: Python :: 3.10",
-	"Programming Language :: Python :: 3.11",
-	"Programming Language :: Python :: 3.12",
-	"Programming Language :: Python :: 3.13",
-	"Programming Language :: Python :: 3.14",
-	"Operating System :: Microsoft :: Windows :: Windows 10",
-	"Operating System :: Microsoft :: Windows :: Windows 11",
-]
-license = "MIT"
-license-files = ["LICEN[CS]E*"]
-
-[project.urls]
-Homepage = "https://github.com/Badnameee/immersion-game"
-Issues = "https://github.com/Badnameee/immersion-game/issues"
-
 [tool.mypy]
+mypy_path = ["src/immersion_game"]
 python_version = "3.14"
 strict = true
 exclude = [
@@ -95,6 +45,4 @@ preview = false
 required-imports = ["from __future__ import annotations"]
 
 [tool.ruff.lint.extend-per-file-ignores]
-"tests/*" = ["C", "D", "T20", "F403", "F405", "ANN", "ARG"]
 "**/__init__.py" = ["F401", "D104"]
-"examples/demo.py" = ["T20"]
