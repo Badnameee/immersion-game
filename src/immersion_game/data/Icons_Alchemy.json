@@ -1,0 +1,13 @@
+{
+	"delimiter": "_",
+	"names": [
+		["UpArrow", "UpArrowLine", "DownArrow", "DownArrowLine", "Female", "Male", "FemaleTriangle", "NotHori"],
+		["NotVert", "Circle", "h", "FemaleDevil", "Infinity", "InfinityStick", "4", "Moon"],
+		["Omega", "OmegaFlipped", "Vs", "Star", "FemaleFlipped", "NotDiag", "_", "_"],
+		["Geyser", "OctupusFlipped", "Door", "ADOFAI", "YoYo", "mCircle", "Sunset", "mArrow"],
+		["ArrowCross", "nCircle", "River", "Hyperbola", "_", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"]
+	]
+}
