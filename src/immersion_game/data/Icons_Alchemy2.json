@@ -1,0 +1,13 @@
+{
+	"delimiter": "_",
+	"names": [
+		["Moon", "CircleLineV", "Wine", "Arrow", "CircleCircle", "Triangle", "TriangleFlipped", "InfinityCross"],
+		["SquareCross", "CircleLines", "Medal", "FemaleMedal", "MaleMedal", "TriangleLine", "TriangleFlippedLine", "Bomb"],
+		["+7", "Female", "4u", "Suction", "Male", "Spider", "Zigzag", "MustacheStick"],
+		["CircleLineH", "_", "Key", "Hook", "BasketballT", "Court", "Chain", "Chain2"],
+		["Spike", "Trident", "Cross", "Wheel", "Goal", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"],
+		["_", "_", "_", "_", "_", "_", "_", "_"]
+	]
+}
