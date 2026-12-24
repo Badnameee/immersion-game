@@ -83,7 +83,7 @@ class TestScene2(Scene):
 
 		self.sentence = Sentence(
 			'TestSentence',
-			['ADOFAI', 'Male', 'test'],
+			list(resource_manager.assets.character_manager.system_dict.keys()),
 			10,
 			240,
 			48*3,

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from pyglet_gamemaker import colors
 from pyglet_gamemaker.sprite import Sprite
 
 from . import resource_manager
@@ -12,32 +12,54 @@ if TYPE_CHECKING:
 	from .sentence import Sentence
 
 
-@dataclass
 class Character:
-	"""Holds a single character and radical sprites."""
+	"""Holds a single character and manages radical sprites."""
+
 	char: str
-	sentence: Sentence = field(compare=False)
+	sentence: Sentence
 
-	ID: str = field(init=False)
-	x: int = field(init=False, compare=False)
-	y: int = field(init=False, compare=False)
-	radical_manager: RadicalManager = field(init=False, compare=False)
-	radical_sprites: list[Sprite] = field(
-		default_factory=list, init=False, compare=False
-	)
+	ID: str
+	x: int
+	y: int
+	radical_manager: RadicalManager
+	radical_sprites: list[Sprite]
 
-	def __post_init__(self) -> None:
-		self.ID = f'{self.sentence.ID}|{self.sentence.char_num + 1}'
+	def __init__(self, char: str, sentence: Sentence) -> None:
+		"""Create a character.
+
+		Args:
+			char (str):
+				The character (the internal representation)
+			sentence (Sentence):
+				The sentence character belongs to
+		"""
+		self.char, self.sentence = char, sentence
+
+		self.ID = f'{sentence.ID}|{sentence.char_num + 1}'
 		self.x, self.y = (
-			self.sentence.x + self.sentence.char_num * self.sentence.char_width,
-			self.sentence.y,
+			sentence.x + sentence.char_num * sentence.char_size,
+			sentence.y,
 		)
+
 		self.radical_sprites = (
-			resource_manager.assets.radical_manager.get_radical_sprites(
-				self, self.x, self.y, self.sentence.scale
+			resource_manager.assets.character_manager.get_radical_sprites(
+				self, self.x, self.y, sentence.scale
 			)
 		)
 		self.sentence.char_num += 1
+
+	def on_hover_start(self) -> None:  # noqa: D102
+		color = (
+			(200, 200, 200, 255)
+			if resource_manager.assets.character_manager.word_in_notebook(self)
+			else colors.WHITE
+		)
+		for sprite in self.radical_sprites:
+			sprite.color = color
+
+	def on_hover_end(self) -> None:  # noqa: D102
+		for sprite in self.radical_sprites:
+			sprite.color = colors.WHITE
 
 	def __format__(self, format_spec: str) -> str:
 		return self.char.__format__(format_spec)

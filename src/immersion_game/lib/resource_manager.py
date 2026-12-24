@@ -12,6 +12,7 @@ import pyglet
 from pyglet.gl import GL_NEAREST, GL_TEXTURE_MAG_FILTER, glBindTexture, glTexParameteri
 from pyglet_gamemaker.sprite import SpriteSheet
 
+from .character_manager import CharacterManager
 from .radical_manager import RadicalManager
 
 if TYPE_CHECKING:
@@ -26,6 +27,9 @@ class Assets:
 	"""Holds parsed assets used globally."""
 
 	radical_manager: RadicalManager = field(init=False)
+	character_manager: CharacterManager = field(init=False)
+	font: str = 'Arial'
+	default_font_size: int = 4
 
 
 def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
@@ -59,7 +63,10 @@ pyglet.resource.path = [str(ASSETS)]
 pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
-assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy'))
+assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
+user_dict = {'Moon': 'I', '4u': 'want'}
+system_dict = {'Moon': 'I', '4u': 'am', 'test': 'him'}
+assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
 
 tex = assets.radical_manager.spritesheet.img
 glBindTexture(tex.target, tex.id)
