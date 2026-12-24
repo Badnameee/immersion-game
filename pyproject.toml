@@ -31,6 +31,7 @@ extend-ignore = [
 	"C901",
 	"EXE005",
 	"ARG002",
+	"D100",
 ]
 
 [tool.ruff.lint.pydocstyle]
