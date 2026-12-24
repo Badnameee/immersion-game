@@ -37,7 +37,10 @@ class CharacterManager:
 			radical_manager (RadicalManager):
 				Radical manager
 		"""
-		self.user_dict, self.system_dict, self.radical_manager = user_dict, system_dict, radical_manager
+		self.user_dict, self.system_dict = user_dict, system_dict
+		self.user_reverse_dict = {v: k for k, v in user_dict.items()}
+		self.system_reverse_dict = {v: k for k, v in system_dict.items()}
+		self.radical_manager = radical_manager
 
 		self.char_to_radicals = {radical: (radical,) for radical in radical_manager.spritesheet.lookup}
 		self.char_to_radicals['test'] = ('Court', '+7')
@@ -53,7 +56,7 @@ class CharacterManager:
 
 		Args:
 			char (Character):
-				The character
+				The native character
 			x (float):
 				x position of left
 			y (float):
@@ -91,13 +94,17 @@ class CharacterManager:
 		return sprites
 
 	def get_radicals(self, char: Character) -> tuple[str]:
-		"""Get all radicals for a character."""
+		"""Get all radicals for a native character."""
 		return self.char_to_radicals[char.char]
 
-	def word_in_notebook(self, char: Character) -> bool:
-		"""Return if a word has been translated by user."""
+	def char_in_notebook(self, char: Character) -> bool:
+		"""Return if a native character has been translated by user."""
 		return char.char in self.user_dict
 
 	def user_translate(self, char: Character) -> str:
 		"""Return user translation of character."""
 		return self.user_dict.get(char.char, '...')
+
+	def get_character(self, word: str) -> str:
+		"""Get native character from translated word."""
+		return self.system_reverse_dict[word]

@@ -64,8 +64,8 @@ pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
 assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
-user_dict = {'Moon': 'I', '4u': 'want'}
-system_dict = {'Moon': 'I', '4u': 'am', 'test': 'him'}
+user_dict = {'Moon': 'i', '4u': 'want'}
+system_dict = {'Moon': 'i', '4u': 'am', 'test': 'him'}
 assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
 
 tex = assets.radical_manager.spritesheet.img

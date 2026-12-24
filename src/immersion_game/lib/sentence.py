@@ -20,7 +20,7 @@ class Sentence:
 	def __init__(
 		self,
 		ID: str,
-		chars: list[str],
+		text: str,
 		x: float,
 		y: float,
 		char_size: int,
@@ -31,8 +31,8 @@ class Sentence:
 		Args:
 			ID (str):
 				Sentence ID
-			chars (list[str]):
-				list of char names in the sentence
+			text (str):
+				Translated sentence
 			x (float):
 				X position of left of sentence
 			y (float):
@@ -54,7 +54,7 @@ class Sentence:
 
 		self.x, self.y = x, y
 
-		self.chars = [Character(char, self) for char in chars]
+		self.chars = [Character(resource_manager.assets.character_manager.get_character(word), self) for word in text.split()]
 		self.translations = []
 		for char_num, char in enumerate(self.chars):
 			translation = Text(
@@ -77,8 +77,8 @@ class Sentence:
 			f'{self.ID}|Hover Trigger',
 			self.x,
 			self.y,
-			char_size * len(chars),
-			char_size * len(chars),
+			char_size * len(self.chars),
+			char_size * len(self.chars),
 			scene=scene,
 			on_mouse_trigger_enter=self.on_hover_start,
 			on_mouse_trigger_exit=self.on_hover_end,
