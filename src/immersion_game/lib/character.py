@@ -25,6 +25,8 @@ class Character:
 
 	radical_sprites: list[Sprite]
 
+	_visible: bool = True
+
 	def __init__(
 		self,
 		ID: int,
@@ -70,7 +72,7 @@ class Character:
 			(0, 0),
 			sentence.scene,
 		)
-		sentence.char_num += 1 # Increment automatically for convenience
+		sentence.char_num += 1  # Increment automatically for convenience
 		return char
 
 	def on_hover_start(self) -> None:  # noqa: D102
@@ -85,6 +87,16 @@ class Character:
 	def on_hover_end(self) -> None:  # noqa: D102
 		for sprite in self.radical_sprites:
 			sprite.color = colors.WHITE
+
+	@property
+	def visible(self) -> bool:
+		return self._visible
+
+	@visible.setter
+	def visible(self, val: bool) -> None:
+		self._visible = val
+		for sprite in self.radical_sprites:
+			sprite.visible = val
 
 	def __format__(self, format_spec: str) -> str:
 		return self.char.__format__(format_spec)

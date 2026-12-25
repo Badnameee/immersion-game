@@ -82,6 +82,8 @@ class Sentence:
 			char_size * len(self.chars),
 			char_size * len(self.chars),
 			scene=scene,
+			on_mouse_trigger_enter=self.on_mouse_trigger_enter,
+			on_mouse_trigger_exit=self.on_mouse_trigger_exit,
 		)
 
 	def on_mouse_trigger_enter(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:  # noqa: D102

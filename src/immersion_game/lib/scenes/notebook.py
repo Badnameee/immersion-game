@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import functools
 from collections.abc import Generator
 from typing import Any
 
 from pyglet.math import Vec2
-from pyglet_gamemaker import Scene, colors
+from pyglet_gamemaker import DefaultResources, Scene, colors
 from pyglet_gamemaker.collision import Rect, Trigger
+from pyglet_gamemaker.gui import TextButton
 
 from .. import resource_manager
 from ..character import Character
@@ -15,9 +17,14 @@ class Notebook(Scene):
 	MARGINS = 10  # px
 	CHAR_SCALE = 5
 
+	PAGE_BUTTON_SPACING = 0.1
+	PAGE_BUTTON_Y = '0.1'
+
+	_page_num: int = 0
+
 	def initialize(self) -> None:
 		self.bg = Rect(
-			'Notebook BG',
+			'Notebook|BG',
 			0,
 			0,
 			self.window.width,
@@ -27,8 +34,9 @@ class Notebook(Scene):
 			group=self.bg_group,
 		)
 
+		# Create left page
 		self.left = Rect(
-			'Notebook Left',
+			'Notebook|Left',
 			self.MARGINS,
 			self.MARGINS,
 			self.window.width / 2 - self.MARGINS * 3 / 2,
@@ -39,18 +47,77 @@ class Notebook(Scene):
 			auto_collide=False,
 		)
 
+		# Button preset
+		PageButton = functools.partial(
+			TextButton,
+			image_sheet=DefaultResources.circle_button,
+			y=self.PAGE_BUTTON_Y,
+			scene=self,
+			button_anchor=('.5', '.5'),
+			font_info=(
+				resource_manager.assets.font,
+				resource_manager.assets.default_font_size,
+			),
+			hover_enlarge=2,
+		)
+
+		# Create buttons
+		self.prev_page_button = PageButton(
+			'Notebook|Prev Page',
+			text='<',
+			x=str(3 / 4 - self.PAGE_BUTTON_SPACING / 2),
+			on_full_click=self.prev_page,
+		)
+		self.next_page_button = PageButton(
+			'Notebook|Next Page',
+			text='>',
+			x=str(3 / 4 + self.PAGE_BUTTON_SPACING / 2),
+			on_full_click=self.next_page,
+		)
+		self.prev_page_button.scale = self.next_page_button.scale = 5
+
 		all_chars = (
 			char for char in resource_manager.assets.character_manager.all_chars
 		)
-		self.page1 = NotebookPage(
-			self,
-			1,
-			all_chars,
-			self.CHAR_SCALE,
-		)
+
+		# Create pages
+		self.pages = []
+		page = None
+		while not page or not page.is_last_page:
+			page = NotebookPage(
+				self,
+				len(self.pages),
+				all_chars,
+				self.CHAR_SCALE,
+			)
+			page.disable()
+			page.hide()
+			self.pages.append(page)
+
+		self.page_num = 0
+
+	def next_page(self, text_button: TextButton) -> None:
+		if self._page_num != len(self.pages) - 1:
+			self.page_num = self._page_num + 1
+
+	def prev_page(self, text_button: TextButton) -> None:
+		if self._page_num != 0:
+			self.page_num = self._page_num - 1
 
 	def enable(self, *args: Any, **kwargs: Any) -> None: ...
 	def disable(self) -> None: ...
+
+	@property
+	def page_num(self) -> int:
+		return self._page_num
+
+	@page_num.setter
+	def page_num(self, page: int) -> None:
+		self.pages[self._page_num].disable()
+		self.pages[self._page_num].hide()
+		self._page_num = page
+		self.pages[self._page_num].show()
+		self.pages[self._page_num].enable()
 
 
 class NotebookPage:
@@ -60,6 +127,7 @@ class NotebookPage:
 	SPACING = HITBOX_MARGINS * 3
 
 	chars: list[Character]
+	is_last_page: bool = False
 
 	def __init__(
 		self,
@@ -96,12 +164,15 @@ class NotebookPage:
 
 			x += char.size + self.HITBOX_MARGINS + self.SPACING + self.HITBOX_MARGINS
 			# Wrap if card will go too close or past edge
-			if x + char.size + self.HITBOX_MARGINS + self.MARGINS + self.HITBOX_MARGINS >= self.right.x + self.right.width:
+			if x + char.size + self.HITBOX_MARGINS + self.MARGINS + self.HITBOX_MARGINS >= self.right.x + self.right.width:  # fmt: skip
 				x = start_x
-				y -= char.size + self.HITBOX_MARGINS + self.SPACING + self.HITBOX_MARGINS
+				y -= char.size + self.HITBOX_MARGINS + self.SPACING + self.HITBOX_MARGINS  # fmt: skip
 				# Check for full page (too close or past edge)
-				if y - char.size - self.HITBOX_MARGINS - self.SPACING - self.HITBOX_MARGINS <= self.right.y:
+				if y - char.size - self.HITBOX_MARGINS - self.SPACING - self.HITBOX_MARGINS <= self.right.y:  # fmt: skip
 					break
+
+		else:
+			self.is_last_page = True
 
 		# Create hitboxes to detect clicks
 		self.char_hitboxes = [
@@ -109,15 +180,33 @@ class NotebookPage:
 				f'{self.ID}|Trigger {char_num}',
 				char.x - char.scale,
 				char.y - char.scale,
-				char.size + 2*char.scale,
-				char.size + 2*char.scale,
+				char.size + 2 * char.scale,
+				char.size + 2 * char.scale,
 				scene=notebook,
 				anchor=(0, char.size),
 				mouse_detection=True,
-				on_mouse_trigger_press=self.on_mouse_trigger_press
+				on_mouse_trigger_press=self.on_mouse_trigger_press,
 			)
 			for char_num, char in enumerate(self.chars)
 		]
 
-	def on_mouse_trigger_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
+	def enable(self) -> None:
+		for hitbox in self.char_hitboxes:
+			hitbox.enable()
+
+	def disable(self) -> None:
+		for hitbox in self.char_hitboxes:
+			hitbox.disable()
+
+	def show(self) -> None:
+		for char in self.chars:
+			char.visible = True
+
+	def hide(self) -> None:
+		for char in self.chars:
+			char.visible = False
+
+	def on_mouse_trigger_press(
+		self, trigger: Trigger, x: int, y: int, MTV: Vec2
+	) -> None:
 		print(f'Collision @ {trigger.ID}')
