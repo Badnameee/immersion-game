@@ -98,9 +98,9 @@ class CharacterManager:
 
 		return sprites
 
-	def get_radicals(self, char: Character) -> tuple[str]:
+	def get_radicals(self, char: Character) -> tuple[str, ...]:
 		"""Get all radicals for a native character."""
-		return self.all_char_to_radicals[char.char]
+		return self.all_char_to_radicals.get(char.char, ())
 
 	def char_in_notebook(self, char: Character) -> bool:
 		"""Return if a native character has been translated by user."""

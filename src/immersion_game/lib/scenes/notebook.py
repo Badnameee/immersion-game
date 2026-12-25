@@ -14,13 +14,15 @@ from ..character import Character
 
 
 class Notebook(Scene):
-	MARGINS = 10  # px
+	BG_MARGINS = 10  # px
 	CHAR_SCALE = 5
+	CHAR_INSPECTOR_SCALE = CHAR_SCALE * 3
 
 	PAGE_BUTTON_SPACING = 0.1
 	PAGE_BUTTON_Y = '0.1'
 
 	_page_num: int = 0
+	_focused_char: Character | None = None
 
 	def initialize(self) -> None:
 		self.bg = Rect(
@@ -34,18 +36,8 @@ class Notebook(Scene):
 			group=self.bg_group,
 		)
 
-		# Create left page
-		self.left = Rect(
-			'Notebook|Left',
-			self.MARGINS,
-			self.MARGINS,
-			self.window.width / 2 - self.MARGINS * 3 / 2,
-			self.window.height - self.MARGINS * 2,
-			colors.WHITE,
-			scene=self,
-			group=self.UI_bg_group,
-			auto_collide=False,
-		)
+		# Create char info (left side)
+		self.inspector = NotebookInspector(self, self.CHAR_INSPECTOR_SCALE)
 
 		# Button preset
 		PageButton = functools.partial(
@@ -96,6 +88,8 @@ class Notebook(Scene):
 
 		self.page_num = 0
 
+		self.focused_char = None
+
 	def next_page(self, text_button: TextButton) -> None:
 		if self._page_num != len(self.pages) - 1:
 			self.page_num = self._page_num + 1
@@ -119,9 +113,17 @@ class Notebook(Scene):
 		self.pages[self._page_num].show()
 		self.pages[self._page_num].enable()
 
+	def on_char_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
+		# Parse ID to get char of trigger
+		char_num = int(trigger.ID.rpartition(' ')[2])
+		
+		char = self.pages[self._page_num].chars[char_num]
+		if char != self._focused_char:
+			self.inspector.focus(char)
+
 
 class NotebookPage:
-	BG_MARGINS = Notebook.MARGINS
+	BG_MARGINS = Notebook.BG_MARGINS
 	MARGINS = 25
 	HITBOX_MARGINS = Notebook.CHAR_SCALE
 	SPACING = HITBOX_MARGINS * 3
@@ -185,7 +187,7 @@ class NotebookPage:
 				scene=notebook,
 				anchor=(0, char.size),
 				mouse_detection=True,
-				on_mouse_trigger_press=self.on_mouse_trigger_press,
+				on_mouse_trigger_press=notebook.on_char_press,
 			)
 			for char_num, char in enumerate(self.chars)
 		]
@@ -206,7 +208,46 @@ class NotebookPage:
 		for char in self.chars:
 			char.visible = False
 
-	def on_mouse_trigger_press(
-		self, trigger: Trigger, x: int, y: int, MTV: Vec2
+
+class NotebookInspector:
+	BG_MARGINS = Notebook.BG_MARGINS
+
+	CHAR_POS = '.25', '.7'
+
+	def __init__(
+		self,
+		notebook: Notebook,
+		scale: float,
 	) -> None:
-		print(f'Collision @ {trigger.ID}')
+		self.ID = 'Notebook|Notebook Inspector'
+		self.scale = scale
+
+		# Create left page
+		self.left = Rect(
+			'Notebook|Left',
+			self.BG_MARGINS,
+			self.BG_MARGINS,
+			notebook.window.width / 2 - self.BG_MARGINS * 3 / 2,
+			notebook.window.height - self.BG_MARGINS * 2,
+			colors.WHITE,
+			scene=notebook,
+			group=notebook.UI_bg_group,
+			auto_collide=False,
+		)
+
+		# Placeholder ui to be filled once char focused
+		self.ref_char = None
+		self.char_sprite = Character(
+			f'{self.ID}|Char',
+			'',
+			float(self.CHAR_POS[0]) * notebook.window.width,
+			float(self.CHAR_POS[1]) * notebook.window.height,
+			scale,
+			('.5', '.5'),
+			notebook,
+		)
+
+	def focus(self, char: Character) -> None:
+		self.ref_char = char
+		self.char_sprite.char = char.char
+		print(char.char)
