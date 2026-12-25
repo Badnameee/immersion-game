@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyglet
-from pyglet.gl import GL_NEAREST, GL_TEXTURE_MAG_FILTER, glBindTexture, glTexParameteri
+from pyglet_gamemaker.resources import set_min_mag_nearest
 from pyglet_gamemaker.sprite import SpriteSheet
 
 from .character_manager import CharacterManager
@@ -66,11 +66,8 @@ pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
 assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
+set_min_mag_nearest(assets.radical_manager.spritesheet.img)
+
 user_dict = {}
 system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
 assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
-
-tex = assets.radical_manager.spritesheet.img
-glBindTexture(tex.target, tex.id)
-glTexParameteri(tex.target, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-glBindTexture(tex.target, 0)
