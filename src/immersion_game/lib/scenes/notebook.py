@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Generator
-from typing import Any
 
+from pyglet.event import EVENT_HANDLED, EVENT_UNHANDLED
 from pyglet.math import Vec2
+from pyglet.window import key
 from pyglet_gamemaker import DefaultResources, Scene, colors
 from pyglet_gamemaker.collision import Rect, Trigger
-from pyglet_gamemaker.gui import TextButton
+from pyglet_gamemaker.gui import Entry, Text, TextButton
 
 from .. import resource_manager
 from ..character import Character
@@ -21,6 +22,8 @@ class Notebook(Scene):
 	PAGE_BUTTON_SPACING = 0.1
 	PAGE_BUTTON_Y = '0.1'
 
+	colors.MANILA = 231, 201, 169
+
 	_page_num: int = 0
 	_focused_char: Character | None = None
 
@@ -31,7 +34,7 @@ class Notebook(Scene):
 			0,
 			self.window.width,
 			self.window.height,
-			(231, 201, 169),
+			colors.MANILA,
 			scene=self,
 			group=self.bg_group,
 		)
@@ -46,10 +49,7 @@ class Notebook(Scene):
 			y=self.PAGE_BUTTON_Y,
 			scene=self,
 			button_anchor=('.5', '.5'),
-			font_info=(
-				resource_manager.assets.font,
-				resource_manager.assets.default_font_size,
-			),
+			font_info=resource_manager.assets.font_info,
 			hover_enlarge=2,
 		)
 
@@ -90,6 +90,33 @@ class Notebook(Scene):
 
 		self.focused_char = None
 
+	def on_char_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
+		# Parse ID to get char of trigger
+		char_num = int(trigger.ID.rpartition(' ')[2])
+
+		char = self.pages[self._page_num].chars[char_num]
+		if char != self._focused_char:
+			self.inspector.focus(char)
+
+	def attempt_change_translation(self, entry: Entry, text: str) -> None:
+		#* Validate text
+		# Empty
+		if not text:
+			return
+		# Illegal characters
+		if not text.isalnum():
+			return True
+		# No change
+		if text == resource_manager.assets.character_manager.get_user_translate(
+			self.inspector.ref_char
+		):
+			return
+
+		resource_manager.assets.character_manager.set_user_translate(
+			self.inspector.ref_char, text
+		)
+		self.inspector.update_translation()
+
 	def next_page(self, text_button: TextButton) -> None:
 		if self._page_num != len(self.pages) - 1:
 			self.page_num = self._page_num + 1
@@ -98,8 +125,22 @@ class Notebook(Scene):
 		if self._page_num != 0:
 			self.page_num = self._page_num - 1
 
-	def enable(self, *args: Any, **kwargs: Any) -> None: ...
-	def disable(self) -> None: ...
+	def on_key_press(self, symbol: int, modifiers: int) -> bool:
+		# For some reason the dumb pyglet entry allows all text to pass through
+		if self.inspector.translation_entry.focus:
+			return
+
+		if symbol == key.N:
+			self.change_scene(self.origin_scene, update_translations=True)
+			return EVENT_HANDLED
+		return EVENT_UNHANDLED
+
+	def enable(self, origin_scene: Scene, update_translations: bool = False) -> None:
+		self.origin_scene = origin_scene
+		self.window.push_handlers(self.on_key_press)
+
+	def disable(self) -> None:
+		self.window.remove_handlers(self.on_key_press)
 
 	@property
 	def page_num(self) -> int:
@@ -112,14 +153,6 @@ class Notebook(Scene):
 		self._page_num = page
 		self.pages[self._page_num].show()
 		self.pages[self._page_num].enable()
-
-	def on_char_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
-		# Parse ID to get char of trigger
-		char_num = int(trigger.ID.rpartition(' ')[2])
-		
-		char = self.pages[self._page_num].chars[char_num]
-		if char != self._focused_char:
-			self.inspector.focus(char)
 
 
 class NotebookPage:
@@ -192,6 +225,12 @@ class NotebookPage:
 			for char_num, char in enumerate(self.chars)
 		]
 
+	def on_key_press(self, symbol: int, modifiers: int) -> bool:
+		if symbol == key.N:
+			self.change_scene('Notebook')
+			return EVENT_HANDLED
+		return EVENT_UNHANDLED
+
 	def enable(self) -> None:
 		for hitbox in self.char_hitboxes:
 			hitbox.enable()
@@ -212,7 +251,10 @@ class NotebookPage:
 class NotebookInspector:
 	BG_MARGINS = Notebook.BG_MARGINS
 
-	CHAR_POS = '.25', '.7'
+	X_POS = '.25'
+	CHAR_Y = '.7'
+	TRANSLATION_ENTRY_Y = '.25'
+	TRANSLATION_Y = '.4'
 
 	def __init__(
 		self,
@@ -240,14 +282,55 @@ class NotebookInspector:
 		self.char_sprite = Character(
 			f'{self.ID}|Char',
 			'',
-			float(self.CHAR_POS[0]) * notebook.window.width,
-			float(self.CHAR_POS[1]) * notebook.window.height,
+			float(self.X_POS) * notebook.window.width,
+			float(self.CHAR_Y) * notebook.window.height,
 			scale,
 			('.5', '.5'),
 			notebook,
+		)
+		self.translation_entry = Entry(
+			f'{self.ID}|Translation Entry',
+			'New Translation:',  # original text will be user trans
+			self.X_POS,
+			self.TRANSLATION_ENTRY_Y,
+			0.3 * notebook.window.width,
+			scene=notebook,
+			anchor=('.5', '.5'),
+			font_info=(
+				resource_manager.assets.font_info[0],
+				resource_manager.assets.font_info[1] * scale * 1 / 4,
+			),
+			color=colors.MANILA,
+			on_submit=notebook.attempt_change_translation,
+		)
+		self.translation_entry._outline.group.visible = False
+		self.translation_entry._layout.group.visible = False
+		self.translation_entry.disable()
+		self.translation = Text(
+			f'{self.ID}|Translation',
+			'',
+			self.X_POS,
+			self.TRANSLATION_Y,
+			colors.BLACK,
+			scene=notebook,
+			anchor=('.5', '.5'),
+			font_info=(
+				resource_manager.assets.font_info[0],
+				resource_manager.assets.font_info[1] * scale * 1 / 3,
+			),
 		)
 
 	def focus(self, char: Character) -> None:
 		self.ref_char = char
 		self.char_sprite.char = char.char
-		print(char.char)
+		self.translation_entry.enable()
+		self.update_translation()
+
+	def update_translation(self) -> None:
+		self.translation_entry.reset()
+		self.translation_entry._outline.group.visible = True
+		self.translation_entry._layout.group.visible = True
+
+		self.translation.text = (
+			resource_manager.assets.character_manager.get_user_translate(self.ref_char)
+		)

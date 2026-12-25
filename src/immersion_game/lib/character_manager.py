@@ -102,14 +102,17 @@ class CharacterManager:
 		"""Get all radicals for a native character."""
 		return self.all_char_to_radicals.get(char.char, ())
 
+	def get_character(self, word: str) -> str:
+		"""Get native character from translated word."""
+		return self.system_reverse_dict[word]
+
 	def char_in_notebook(self, char: Character) -> bool:
 		"""Return if a native character has been translated by user."""
 		return char.char in self.user_dict
 
-	def user_translate(self, char: Character) -> str:
+	def get_user_translate(self, char: Character) -> str:
 		"""Return user translation of character."""
 		return self.user_dict.get(char.char, '...')
 
-	def get_character(self, word: str) -> str:
-		"""Get native character from translated word."""
-		return self.system_reverse_dict[word]
+	def set_user_translate(self, char: Character, translation: str) -> None:
+		self.user_dict[char.char] = translation.lower()

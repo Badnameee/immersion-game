@@ -7,7 +7,7 @@ from pyglet_gamemaker import Window
 
 # window = Window(1920, 1080, style=PyWindow.WINDOW_STYLE_BORDERLESS)
 window = Window(960, 540)#, resizable=True)
-window.add_scene(TestScene('test'))
+window.add_scene(TestScene('Test'))
 window.add_scene(Notebook('Notebook'))
 
 window.run()

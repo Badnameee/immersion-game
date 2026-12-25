@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pyglet
 from pyglet_gamemaker.resources import set_min_mag_nearest
 from pyglet_gamemaker.sprite import SpriteSheet
+from pyglet_gamemaker.types import FontInfo
 
 from .character_manager import CharacterManager
 from .radical_manager import RadicalManager
@@ -28,8 +29,9 @@ class Assets:
 
 	radical_manager: RadicalManager = field(init=False)
 	character_manager: CharacterManager = field(init=False)
-	font: str = 'Arial'
+	font: str = 'Segoe UI'
 	default_font_size: int = 4
+	font_info: FontInfo = font, default_font_size
 
 
 def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
@@ -68,6 +70,8 @@ assets = Assets()
 assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
 set_min_mag_nearest(assets.radical_manager.spritesheet.img)
 
-user_dict = {}
-system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
-assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
+_user_dict = {}
+_system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
+assets.character_manager = CharacterManager(
+	_user_dict, _system_dict, assets.radical_manager
+)

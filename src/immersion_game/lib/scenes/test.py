@@ -48,22 +48,18 @@ class TestScene(Scene):
 
 	def update(self, dt): ...
 
-	def change_img(self, dt): ...
-
 	def on_key_press(self, symbol: int, modifiers: int) -> bool:
 		if symbol == key.N:
-			self.change_scene('Notebook')
+			self.change_scene('Notebook', self.name)
 			return EVENT_HANDLED
 		return EVENT_UNHANDLED
 
-	def enable(self, *args: Any, **kwargs: Any) -> None:
+	def enable(self, update_translations: bool = False) -> None:
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
-		pyglet.clock.schedule_interval(self.change_img, 1)
 		self.window.push_handlers(self.on_key_press)
-		self.sentence.enable()
+		self.sentence.enable(update_translations)
 
 	def disable(self) -> None:
 		pyglet.clock.unschedule(self.update)
-		pyglet.clock.unschedule(self.change_img)
 		self.window.remove_handlers(self.on_key_press)
 		self.sentence.disable()
