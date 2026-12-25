@@ -54,7 +54,9 @@ def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
 		spritesheet_info = json.load(file)
 
 	# Name spritesheet
-	spritesheet.name(*itertools.chain.from_iterable(spritesheet_info['names']))
+	names = itertools.chain.from_iterable(spritesheet_info['names'])
+	spritesheet.name(*names)
+	spritesheet.lookup.pop('_', 0)
 
 	return spritesheet, spritesheet_info
 
@@ -64,8 +66,8 @@ pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
 assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
-user_dict = {'Moon': 'i', '4u': 'want'}
-system_dict = {'Moon': 'i', '4u': 'am', 'test': 'him'}
+user_dict = {}
+system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
 assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
 
 tex = assets.radical_manager.spritesheet.img

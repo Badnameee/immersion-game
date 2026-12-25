@@ -22,6 +22,7 @@ class RadicalManager:
 		"""
 		self.spritesheet = spritesheet
 		self.info = info
+		self.radicals = tuple(self.spritesheet.lookup.keys())
 
 	def is_radical(self, char: Character) -> bool:
 		"""Return if the given character is a base radical."""

@@ -28,7 +28,7 @@ class CharacterManager:
 		radical_manager: RadicalManager,
 	) -> None:
 		"""Create a character manager.
-		
+
 		Args:
 			user_dict (dict[str, str]):
 				User translation dictionary
@@ -42,8 +42,11 @@ class CharacterManager:
 		self.system_reverse_dict = {v: k for k, v in system_dict.items()}
 		self.radical_manager = radical_manager
 
-		self.char_to_radicals = {radical: (radical,) for radical in radical_manager.spritesheet.lookup}
-		self.char_to_radicals['test'] = ('Court', '+7')
+		self.chars = ('Court|+7',)  # radical_manager.radicals
+		self.all_chars = radical_manager.radicals + self.chars
+
+		self.char_to_radicals = {char: char.split('|') for char in self.chars}
+		self.all_char_to_radicals = {char: char.split('|') for char in self.all_chars}
 
 	def get_radical_sprites(
 		self,
@@ -76,11 +79,13 @@ class CharacterManager:
 				self.radical_manager.spritesheet[radical],
 				x
 				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][0]
-				* char.sentence.char_size,
+				* char.size,
 				y
 				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][1]
-				* char.sentence.char_size,
-				scene=char.sentence.scene,
+				* char.size,
+				scene=char.scene,
+				group=char.scene.text_group,
+				anchor=char.anchor,
 			)
 			radical_sprite.scale_x = (
 				scale * self.RADICAL_TRANSFORM[len(radicals)][radical_num][1][0]
@@ -95,7 +100,7 @@ class CharacterManager:
 
 	def get_radicals(self, char: Character) -> tuple[str]:
 		"""Get all radicals for a native character."""
-		return self.char_to_radicals[char.char]
+		return self.all_char_to_radicals[char.char]
 
 	def char_in_notebook(self, char: Character) -> bool:
 		"""Return if a native character has been translated by user."""

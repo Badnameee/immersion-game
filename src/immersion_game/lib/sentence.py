@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 class Sentence:
 	"""Holds a sentence with characters."""
 
+	SPACING = 5
+
 	def __init__(
 		self,
 		ID: str,
@@ -54,11 +56,11 @@ class Sentence:
 
 		self.x, self.y = x, y
 
-		self.chars = [Character(resource_manager.assets.character_manager.get_character(word), self) for word in text.split()]
+		self.chars = [Character.from_sentence(resource_manager.assets.character_manager.get_character(word), self) for word in text.split()]
 		self.translations = []
 		for char_num, char in enumerate(self.chars):
 			translation = Text(
-				f'{self.ID}|Translation #{char_num + 1}',
+				f'{self.ID}|Translation {char_num + 1}',
 				resource_manager.assets.character_manager.user_translate(char),
 				char.x + char_size / 2,
 				char.y - char_size / 2,
@@ -80,20 +82,23 @@ class Sentence:
 			char_size * len(self.chars),
 			char_size * len(self.chars),
 			scene=scene,
-			on_mouse_trigger_enter=self.on_hover_start,
-			on_mouse_trigger_exit=self.on_hover_end,
 		)
 
-	def on_hover_start(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:  # noqa: D102
-		print(f'Hover Start @ {(x, y)=}')  # noqa: T201
+	def on_mouse_trigger_enter(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:  # noqa: D102
+		#print(f'Hover Start @ {(x, y)=}')
 		for char in self.chars:
 			char.on_hover_start()
 		for translation in self.translations:
 			translation.visible = True
 
-	def on_hover_end(self, trigger: Trigger, x: int, y: int) -> None:  # noqa: D102
-		print(f'Hover End @ {(x, y)=}')  # noqa: T201
+	def on_mouse_trigger_exit(self, trigger: Trigger, x: int, y: int) -> None:  # noqa: D102
+		#print(f'Hover End @ {(x, y)=}')
 		for char in self.chars:
 			char.on_hover_end()
 		for translation in self.translations:
 			translation.visible = False
+
+	def enable(self) -> None:
+		self.hover_trigger.enable()
+	def disable(self) -> None:
+		self.hover_trigger.disable()
