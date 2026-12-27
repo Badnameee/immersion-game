@@ -115,4 +115,5 @@ class CharacterManager:
 		return self.user_dict.get(char.char, '...')
 
 	def set_user_translate(self, char: Character, translation: str) -> None:
+		"""Set user translation of a character."""
 		self.user_dict[char.char] = translation.lower()

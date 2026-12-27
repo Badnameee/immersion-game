@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyglet
+from pyglet_gamemaker import BaseObject
 from pyglet_gamemaker.resources import set_min_mag_nearest
 from pyglet_gamemaker.sprite import SpriteSheet
 from pyglet_gamemaker.types import FontInfo
@@ -75,3 +76,6 @@ _system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
 assets.character_manager = CharacterManager(
 	_user_dict, _system_dict, assets.radical_manager
 )
+
+BaseObject.DEFAULT_FONT_SIZE = assets.default_font_size
+BaseObject.DEFAULT_FONT_INFO = assets.font_info

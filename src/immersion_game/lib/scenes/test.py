@@ -33,7 +33,7 @@ class TestScene(Scene):
 			'i am him',
 			10,
 			240,
-			48*3,
+			self.window.width/4,
 			self,
 		)
 

@@ -38,6 +38,24 @@ class Character:
 		anchor: Anchor,
 		scene: Scene,
 	) -> None:
+		"""Create a character.
+
+		Args:
+			ID (int):
+				The ID for differentiating instances of same character (or debugging))
+			char (str):
+				The character to represent
+			x (float):
+				X pos
+			y (float):
+				Y pos
+			scale (float):
+				Scale of character
+			anchor (Anchor):
+				Anchor position
+			scene (Scene):
+				Scene character is attached to
+		"""
 		self.ID = ID
 		self._char = char
 		self.x, self.y = x, y
@@ -75,7 +93,7 @@ class Character:
 		)
 		sentence.char_num += 1  # Increment automatically for convenience
 		return char
-	
+
 	def on_hover_start(self) -> None:  # noqa: D102
 		color = (
 			(200, 200, 200, 255)
@@ -90,7 +108,7 @@ class Character:
 			sprite.color = colors.WHITE
 
 	@property
-	def char(self) -> str:
+	def char(self) -> str:  # noqa: D102
 		return self._char
 
 	@char.setter
@@ -103,7 +121,7 @@ class Character:
 		)
 
 	@property
-	def visible(self) -> bool:
+	def visible(self) -> bool:  # noqa: D102
 		return self._visible
 
 	@visible.setter

@@ -15,6 +15,8 @@ from ..character import Character
 
 
 class Notebook(Scene):
+	"""The user notebook for marking down meanings."""
+
 	BG_MARGINS = 10  # px
 	CHAR_SCALE = 5
 	CHAR_INSPECTOR_SCALE = CHAR_SCALE * 3
@@ -27,7 +29,7 @@ class Notebook(Scene):
 	_page_num: int = 0
 	_focused_char: Character | None = None
 
-	def initialize(self) -> None:
+	def initialize(self) -> None:  # noqa: D102
 		self.bg = Rect(
 			'Notebook|BG',
 			0,
@@ -90,7 +92,8 @@ class Notebook(Scene):
 
 		self.focused_char = None
 
-	def on_char_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
+	def _on_char_press(self, trigger: Trigger, x: int, y: int, MTV: Vec2) -> None:
+		"""Focus the selected character. Event that runs when a character is clicked on."""
 		# Parse ID to get char of trigger
 		char_num = int(trigger.ID.rpartition(' ')[2])
 
@@ -99,6 +102,7 @@ class Notebook(Scene):
 			self.inspector.focus(char)
 
 	def attempt_change_translation(self, entry: Entry, text: str) -> None:
+		"""Attempt to change the translation of an object. Event handler when user submits new translation."""
 		#* Validate text
 		# Empty
 		if not text:
@@ -112,20 +116,23 @@ class Notebook(Scene):
 		):
 			return
 
+		# Success
 		resource_manager.assets.character_manager.set_user_translate(
 			self.inspector.ref_char, text
 		)
 		self.inspector.update_translation()
 
 	def next_page(self, text_button: TextButton) -> None:
+		"""Attempt to go to the next page. Event handler for next page button."""
 		if self._page_num != len(self.pages) - 1:
 			self.page_num = self._page_num + 1
 
 	def prev_page(self, text_button: TextButton) -> None:
+		"""Attempt to go to the previous page. Event handler for prev page button."""
 		if self._page_num != 0:
 			self.page_num = self._page_num - 1
 
-	def on_key_press(self, symbol: int, modifiers: int) -> bool:
+	def on_key_press(self, symbol: int, modifiers: int) -> bool: # noqa: D102
 		# For some reason the dumb pyglet entry allows all text to pass through
 		if self.inspector.translation_entry.focus:
 			return
@@ -135,15 +142,16 @@ class Notebook(Scene):
 			return EVENT_HANDLED
 		return EVENT_UNHANDLED
 
-	def enable(self, origin_scene: Scene, update_translations: bool = False) -> None:
+	def enable(self, origin_scene: Scene, update_translations: bool = False) -> None:# noqa: D102
 		self.origin_scene = origin_scene
 		self.window.push_handlers(self.on_key_press)
 
-	def disable(self) -> None:
+	def disable(self) -> None:# noqa: D102
 		self.window.remove_handlers(self.on_key_press)
 
 	@property
 	def page_num(self) -> int:
+		"""The page number currently on."""
 		return self._page_num
 
 	@page_num.setter
@@ -156,6 +164,10 @@ class Notebook(Scene):
 
 
 class NotebookPage:
+	"""A single page of the notebook. Mainly used as a namespace for all the sprites.
+	
+	Events are left to notebook to handle.
+	"""
 	BG_MARGINS = Notebook.BG_MARGINS
 	MARGINS = 25
 	HITBOX_MARGINS = Notebook.CHAR_SCALE
@@ -171,6 +183,19 @@ class NotebookPage:
 		chars: Generator[str, None, None],
 		scale: float,
 	) -> None:
+		"""Create a page in a notebook.
+		
+		Args:
+			notebook (Notebook):
+				The notebook this page is a part of
+			page_num (int):
+				The page number
+			chars (Generator[str, None, None]):
+				The iterator with the characters the notebook contains.
+				Use the same iterator when creating all pages.
+			scale (float):
+				The scale of the notebook characters
+		"""
 		self.ID = f'Notebook|{page_num}'
 		self.page_num = page_num
 		self.window = notebook.window
@@ -220,35 +245,39 @@ class NotebookPage:
 				scene=notebook,
 				anchor=(0, char.size),
 				mouse_detection=True,
-				on_mouse_trigger_press=notebook.on_char_press,
+				on_mouse_trigger_press=notebook._on_char_press,
 			)
 			for char_num, char in enumerate(self.chars)
 		]
 
-	def on_key_press(self, symbol: int, modifiers: int) -> bool:
+	def on_key_press(self, symbol: int, modifiers: int) -> bool:# noqa: D102
 		if symbol == key.N:
 			self.change_scene('Notebook')
 			return EVENT_HANDLED
 		return EVENT_UNHANDLED
 
-	def enable(self) -> None:
+	def enable(self) -> None:# noqa: D102
 		for hitbox in self.char_hitboxes:
 			hitbox.enable()
 
-	def disable(self) -> None:
+	def disable(self) -> None:# noqa: D102
 		for hitbox in self.char_hitboxes:
 			hitbox.disable()
 
-	def show(self) -> None:
+	def show(self) -> None:# noqa: D102
 		for char in self.chars:
 			char.visible = True
 
-	def hide(self) -> None:
+	def hide(self) -> None:# noqa: D102
 		for char in self.chars:
 			char.visible = False
 
 
 class NotebookInspector:
+	"""The inspector / focus menu on the left side of a notebook. Mainly used as a namespace for all the sprites.
+	
+	Events are left to notebook to handle.
+	"""
 	BG_MARGINS = Notebook.BG_MARGINS
 
 	X_POS = '.25'
@@ -261,6 +290,14 @@ class NotebookInspector:
 		notebook: Notebook,
 		scale: float,
 	) -> None:
+		"""Create a notebook inspector.
+		
+		Args:
+			notebook (Notebook):
+				The notebook it is a part of
+			scale (float):
+				The scale of everything
+		"""
 		self.ID = 'Notebook|Notebook Inspector'
 		self.scale = scale
 
@@ -298,11 +335,12 @@ class NotebookInspector:
 			anchor=('.5', '.5'),
 			font_info=(
 				resource_manager.assets.font_info[0],
-				resource_manager.assets.font_info[1] * scale * 1 / 4,
+				resource_manager.assets.font_info[1],
 			),
 			color=colors.MANILA,
 			on_submit=notebook.attempt_change_translation,
 		)
+		self.translation_entry.scale = 1 / 4
 		self.translation_entry._outline.group.visible = False
 		self.translation_entry._layout.group.visible = False
 		self.translation_entry.disable()
@@ -321,12 +359,14 @@ class NotebookInspector:
 		)
 
 	def focus(self, char: Character) -> None:
+		"""Focus (start inspection and display info) on the given character."""
 		self.ref_char = char
 		self.char_sprite.char = char.char
 		self.translation_entry.enable()
 		self.update_translation()
 
 	def update_translation(self) -> None:
+		"""Refresh translations using updated user translation data."""
 		self.translation_entry.reset()
 		self.translation_entry._outline.group.visible = True
 		self.translation_entry._layout.group.visible = True
