@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 from pyglet_gamemaker.sprite import Sprite
 
 if TYPE_CHECKING:
+	from pyglet_gamemaker.types import Anchor
+
 	from .character import Character
 	from .radical_manager import RadicalManager
 
@@ -18,7 +20,7 @@ class CharacterManager:
 	}
 	"""Stores the transform information for radicals in a character depending on how many radicals there are.
 
-	Format: { {# radicals}: ({position}, {scale}, ...) }
+	Format: { {# radicals}: ( ({position}, {scale}) , ...) }
 	"""
 
 	def __init__(
@@ -54,6 +56,7 @@ class CharacterManager:
 		x: float,
 		y: float,
 		scale: float,
+		anchor: Anchor,
 	) -> list[Sprite]:
 		"""Get a list of radical sprites for the character.
 
@@ -61,11 +64,13 @@ class CharacterManager:
 			char (Character):
 				The native character
 			x (float):
-				x position of left
+				X pos
 			y (float):
-				y position of bottom
+				Y pos
 			scale (float):
-				scale of characters
+				Scale of character
+			anchor (Anchor):
+				Anchor position of character
 
 		Returns:
 			list[Sprite]: The sprites
@@ -78,14 +83,12 @@ class CharacterManager:
 				f'{char.ID}|{radical_num + 1}',
 				self.radical_manager.spritesheet[radical],
 				x
-				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][0]
-				* char.size,
+				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][0] * char.size,
 				y
-				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][1]
-				* char.size,
+				+ self.RADICAL_TRANSFORM[len(radicals)][radical_num][0][1] * char.size,
 				scene=char.scene,
 				group=char.scene.text_group,
-				anchor=char.anchor,
+				anchor=anchor,
 			)
 			radical_sprite.scale_x = (
 				scale * self.RADICAL_TRANSFORM[len(radicals)][radical_num][1][0]
@@ -98,9 +101,9 @@ class CharacterManager:
 
 		return sprites
 
-	def get_radicals(self, char: Character) -> tuple[str, ...]:
+	def get_radicals(self, char: Character) -> list[str]:
 		"""Get all radicals for a native character."""
-		return self.all_char_to_radicals.get(char.char, ())
+		return self.all_char_to_radicals.get(char.char, [])
 
 	def get_character(self, word: str) -> str:
 		"""Get native character from translated word."""

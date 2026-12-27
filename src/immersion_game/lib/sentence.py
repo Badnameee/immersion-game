@@ -4,7 +4,7 @@ import re
 from typing import TYPE_CHECKING
 
 from pyglet.math import Vec2
-from pyglet_gamemaker import BaseObject, colors
+from pyglet_gamemaker import BaseObject
 from pyglet_gamemaker.collision import Trigger
 from pyglet_gamemaker.gui import Text
 from pyglet_gamemaker.types import (
@@ -13,7 +13,7 @@ from pyglet_gamemaker.types import (
 	AnchorYDynamicPresetValues,
 )
 
-from . import resource_manager
+from . import colors, resource_manager
 from .character import Character
 
 if TYPE_CHECKING:
@@ -29,9 +29,18 @@ if TYPE_CHECKING:
 class Sentence(BaseObject):
 	"""Holds a sentence with characters."""
 
+	SPACING = 0
+	"""Spacing between each pixel w/o scale"""
+
+	scene: Scene
+	words: list[str]
+	char_size: float
+	char_num: int
+	chars: list[Character]
 	hovering: bool = False
 
-	SPACING = 5
+	_scale: float
+	_visible: bool = True
 
 	def __init__(
 		self,
@@ -60,19 +69,18 @@ class Sentence(BaseObject):
 		"""
 		self.ID = ID
 		self.scene = scene
+		self._pos = x, y
 
 		self._width = width
 		self.words = text.split()
-		self.char_size = width / len(self.words)
+		total_spacing = (len(self.words) - 1) * self.SPACING
+		self.char_size = (width - total_spacing) / len(self.words)
 		self._scale = (
 			self.char_size
 			/ resource_manager.assets.radical_manager.spritesheet.item_width
 		)
 
 		self.char_num = 0
-
-		self.x, self.y = x, y
-
 		self.chars = [
 			Character.from_sentence(
 				resource_manager.assets.character_manager.get_character(word), self
@@ -150,7 +158,6 @@ class Sentence(BaseObject):
 			anchor_y = self.raw_anchor[1]
 
 		self._anchor = anchor_x, anchor_y
-		self._update_anchor()
 
 		# Refresh position
 		self.pos = self._pos
@@ -220,7 +227,7 @@ class Sentence(BaseObject):
 
 	@property
 	def anchor_x(self) -> float:  # noqa: D102
-		return self._anchor
+		return self._anchor[0]
 
 	@anchor_x.setter
 	def anchor_x(self, val: AnchorX) -> None:
@@ -229,7 +236,7 @@ class Sentence(BaseObject):
 
 	@property
 	def anchor_y(self) -> float:  # noqa: D102
-		return self._anchor
+		return self._anchor[1]
 
 	@anchor_y.setter
 	def anchor_y(self, val: AnchorY) -> None:
@@ -260,3 +267,13 @@ class Sentence(BaseObject):
 	@property
 	def scale(self) -> float:  # noqa: D102
 		return self._scale
+
+	@property
+	def visible(self) -> bool:  # noqa: D102
+		return self._visible
+
+	@visible.setter
+	def visible(self, val: bool) -> None:
+		self._visible = val
+		for char in self.chars:
+			char.visible = val

@@ -3,14 +3,13 @@ from __future__ import annotations
 import functools
 from collections.abc import Generator
 
-from pyglet.event import EVENT_HANDLED, EVENT_UNHANDLED
 from pyglet.math import Vec2
 from pyglet.window import key
-from pyglet_gamemaker import DefaultResources, Scene, colors
+from pyglet_gamemaker import DefaultResources, Scene, Window
 from pyglet_gamemaker.collision import Rect, Trigger
 from pyglet_gamemaker.gui import Entry, Text, TextButton
 
-from .. import resource_manager
+from .. import colors, resource_manager
 from ..character import Character
 
 
@@ -20,11 +19,16 @@ class Notebook(Scene):
 	BG_MARGINS = 10  # px
 	CHAR_SCALE = 5
 	CHAR_INSPECTOR_SCALE = CHAR_SCALE * 3
-
 	PAGE_BUTTON_SPACING = 0.1
 	PAGE_BUTTON_Y = '0.1'
 
-	colors.MANILA = 231, 201, 169
+	bg: Rect
+	inspector: NotebookInspector
+	pages: list[NotebookPage]
+	origin_scene: str
+	"""The scene that the notebook was opened from.
+	Used to return back to it when closing.
+	"""
 
 	_page_num: int = 0
 	_focused_char: Character | None = None
@@ -109,16 +113,17 @@ class Notebook(Scene):
 			return
 		# Illegal characters
 		if not text.isalnum():
-			return True
+			return
 		# No change
 		if text == resource_manager.assets.character_manager.get_user_translate(
-			self.inspector.ref_char
+			self.inspector.ref_char  # type: ignore[arg-type]
 		):
 			return
 
 		# Success
 		resource_manager.assets.character_manager.set_user_translate(
-			self.inspector.ref_char, text
+			self.inspector.ref_char,  # type: ignore[arg-type]
+			text,
 		)
 		self.inspector.update_translation()
 
@@ -132,21 +137,21 @@ class Notebook(Scene):
 		if self._page_num != 0:
 			self.page_num = self._page_num - 1
 
-	def on_key_press(self, symbol: int, modifiers: int) -> bool: # noqa: D102
+	def on_key_press(self, symbol: int, modifiers: int) -> bool:  # noqa: D102
 		# For some reason the dumb pyglet entry allows all text to pass through
 		if self.inspector.translation_entry.focus:
-			return
+			return True
 
 		if symbol == key.N:
 			self.change_scene(self.origin_scene, update_translations=True)
-			return EVENT_HANDLED
-		return EVENT_UNHANDLED
+			return True
+		return False
 
-	def enable(self, origin_scene: Scene, update_translations: bool = False) -> None:# noqa: D102
+	def enable(self, origin_scene: str, update_translations: bool = False) -> None:  # noqa: D102
 		self.origin_scene = origin_scene
 		self.window.push_handlers(self.on_key_press)
 
-	def disable(self) -> None:# noqa: D102
+	def disable(self) -> None:  # noqa: D102
 		self.window.remove_handlers(self.on_key_press)
 
 	@property
@@ -165,15 +170,23 @@ class Notebook(Scene):
 
 class NotebookPage:
 	"""A single page of the notebook. Mainly used as a namespace for all the sprites.
-	
+
 	Events are left to notebook to handle.
 	"""
+
 	BG_MARGINS = Notebook.BG_MARGINS
 	MARGINS = 25
 	HITBOX_MARGINS = Notebook.CHAR_SCALE
 	SPACING = HITBOX_MARGINS * 3
 
+	ID: str
+	"""Unique ID"""
+	page_num: int
+	window: Window
+	right: Rect
+	"""The actual notebook page sprite (on right side)"""
 	chars: list[Character]
+	char_hitboxes: list[Trigger]
 	is_last_page: bool = False
 
 	def __init__(
@@ -184,7 +197,7 @@ class NotebookPage:
 		scale: float,
 	) -> None:
 		"""Create a page in a notebook.
-		
+
 		Args:
 			notebook (Notebook):
 				The notebook this page is a part of
@@ -250,34 +263,29 @@ class NotebookPage:
 			for char_num, char in enumerate(self.chars)
 		]
 
-	def on_key_press(self, symbol: int, modifiers: int) -> bool:# noqa: D102
-		if symbol == key.N:
-			self.change_scene('Notebook')
-			return EVENT_HANDLED
-		return EVENT_UNHANDLED
-
-	def enable(self) -> None:# noqa: D102
+	def enable(self) -> None:  # noqa: D102
 		for hitbox in self.char_hitboxes:
 			hitbox.enable()
 
-	def disable(self) -> None:# noqa: D102
+	def disable(self) -> None:  # noqa: D102
 		for hitbox in self.char_hitboxes:
 			hitbox.disable()
 
-	def show(self) -> None:# noqa: D102
+	def show(self) -> None:  # noqa: D102
 		for char in self.chars:
 			char.visible = True
 
-	def hide(self) -> None:# noqa: D102
+	def hide(self) -> None:  # noqa: D102
 		for char in self.chars:
 			char.visible = False
 
 
 class NotebookInspector:
 	"""The inspector / focus menu on the left side of a notebook. Mainly used as a namespace for all the sprites.
-	
+
 	Events are left to notebook to handle.
 	"""
+
 	BG_MARGINS = Notebook.BG_MARGINS
 
 	X_POS = '.25'
@@ -285,13 +293,26 @@ class NotebookInspector:
 	TRANSLATION_ENTRY_Y = '.25'
 	TRANSLATION_Y = '.4'
 
+	ID: str
+	"""Unique ID"""
+	scale: float
+	left: Rect
+	"""The actual notebook page sprite (on left side)"""
+	ref_char: Character | None
+	char_sprite: Character
+	"""The enlarged character to show what is being inspected"""
+	translation_entry: Entry
+	"""The entry to type in a new translation"""
+	translation: Text
+	"""The text that shows current translation"""
+
 	def __init__(
 		self,
 		notebook: Notebook,
 		scale: float,
 	) -> None:
 		"""Create a notebook inspector.
-		
+
 		Args:
 			notebook (Notebook):
 				The notebook it is a part of
@@ -335,14 +356,13 @@ class NotebookInspector:
 			anchor=('.5', '.5'),
 			font_info=(
 				resource_manager.assets.font_info[0],
-				resource_manager.assets.font_info[1],
+				resource_manager.assets.font_info[1] * scale * 1 / 4,  # type: ignore[arg-type]
 			),
 			color=colors.MANILA,
 			on_submit=notebook.attempt_change_translation,
 		)
-		self.translation_entry.scale = 1 / 4
-		self.translation_entry._outline.group.visible = False
-		self.translation_entry._layout.group.visible = False
+		self.translation_entry._outline.group.visible = False  # type: ignore[union-attr]
+		self.translation_entry._layout.group.visible = False  # type: ignore[union-attr]
 		self.translation_entry.disable()
 		self.translation = Text(
 			f'{self.ID}|Translation',
@@ -354,7 +374,7 @@ class NotebookInspector:
 			anchor=('.5', '.5'),
 			font_info=(
 				resource_manager.assets.font_info[0],
-				resource_manager.assets.font_info[1] * scale * 1 / 3,
+				resource_manager.assets.font_info[1] * scale * 1 / 3,  # type: ignore[arg-type]
 			),
 		)
 
@@ -367,10 +387,10 @@ class NotebookInspector:
 
 	def update_translation(self) -> None:
 		"""Refresh translations using updated user translation data."""
-		self.translation_entry.reset()
-		self.translation_entry._outline.group.visible = True
-		self.translation_entry._layout.group.visible = True
+		self.translation_entry.reset(pos=False, anchor=False, scale=False, font=False)
+		self.translation_entry._outline.group.visible = True  # type: ignore[union-attr]
+		self.translation_entry._layout.group.visible = True  # type: ignore[union-attr]
 
 		self.translation.text = (
-			resource_manager.assets.character_manager.get_user_translate(self.ref_char)
+			resource_manager.assets.character_manager.get_user_translate(self.ref_char) # type: ignore[arg-type]
 		)

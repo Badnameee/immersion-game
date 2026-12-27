@@ -11,6 +11,10 @@ if TYPE_CHECKING:
 class RadicalManager:
 	"""Manages radicals and the formation of characters from them."""
 
+	spritesheet: SpriteSheet
+	info: dict[str, Any]
+	radicals: tuple[str, ...]
+
 	def __init__(self, spritesheet: SpriteSheet, info: dict[str, Any]) -> None:
 		"""Create a radical manager.
 

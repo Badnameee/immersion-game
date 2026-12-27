@@ -5,12 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 import pyglet
-from pyglet.event import EVENT_HANDLED, EVENT_UNHANDLED
 from pyglet_gamemaker import Scene
 from pyglet_gamemaker.collision import HitboxCircle, Rect
-from pyglet_gamemaker.sprite import Sprite
 
-from .. import resource_manager
 from pyglet.window import key
 from ..sentence import Sentence
 
@@ -33,7 +30,7 @@ class TestScene(Scene):
 			'i am him',
 			10,
 			240,
-			self.window.width/4,
+			self.window.width / 4,
 			self,
 		)
 
@@ -46,13 +43,13 @@ class TestScene(Scene):
 			group=self.UI_group,
 		)
 
-	def update(self, dt): ...
+	def update(self, dt: float) -> None: ...
 
 	def on_key_press(self, symbol: int, modifiers: int) -> bool:
 		if symbol == key.N:
 			self.change_scene('Notebook', self.name)
-			return EVENT_HANDLED
-		return EVENT_UNHANDLED
+			return True
+		return False
 
 	def enable(self, update_translations: bool = False) -> None:
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
