@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyglet
-from pyglet.gl import GL_NEAREST, GL_TEXTURE_MAG_FILTER, glBindTexture, glTexParameteri
+from pyglet_gamemaker import BaseObject
+from pyglet_gamemaker.resources import set_min_mag_nearest
 from pyglet_gamemaker.sprite import SpriteSheet
 
 from .character_manager import CharacterManager
@@ -28,8 +29,9 @@ class Assets:
 
 	radical_manager: RadicalManager = field(init=False)
 	character_manager: CharacterManager = field(init=False)
-	font: str = 'Arial'
+	font: str = 'Segoe UI'
 	default_font_size: int = 4
+	font_info: tuple[str, int] = font, default_font_size
 
 
 def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
@@ -54,7 +56,9 @@ def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
 		spritesheet_info = json.load(file)
 
 	# Name spritesheet
-	spritesheet.name(*itertools.chain.from_iterable(spritesheet_info['names']))
+	names = itertools.chain.from_iterable(spritesheet_info['names'])
+	spritesheet.name(*names)
+	spritesheet.lookup.pop('_', 0)
 
 	return spritesheet, spritesheet_info
 
@@ -64,11 +68,13 @@ pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
 assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
-user_dict = {'Moon': 'i', '4u': 'want'}
-system_dict = {'Moon': 'i', '4u': 'am', 'test': 'him'}
-assets.character_manager = CharacterManager(user_dict, system_dict, assets.radical_manager)
+set_min_mag_nearest(assets.radical_manager.spritesheet.img)
 
-tex = assets.radical_manager.spritesheet.img
-glBindTexture(tex.target, tex.id)
-glTexParameteri(tex.target, GL_TEXTURE_MAG_FILTER, GL_NEAREST)
-glBindTexture(tex.target, 0)
+_user_dict = {} # type: ignore[var-annotated]
+_system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
+assets.character_manager = CharacterManager(
+	_user_dict, _system_dict, assets.radical_manager
+)
+
+BaseObject.DEFAULT_FONT_SIZE = assets.default_font_size
+BaseObject.DEFAULT_FONT_INFO = assets.font_info

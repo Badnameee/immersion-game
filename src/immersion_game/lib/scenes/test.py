@@ -7,9 +7,8 @@ from typing import Any
 import pyglet
 from pyglet_gamemaker import Scene
 from pyglet_gamemaker.collision import HitboxCircle, Rect
-from pyglet_gamemaker.sprite import Sprite
 
-from .. import resource_manager
+from pyglet.window import key
 from ..sentence import Sentence
 
 
@@ -31,7 +30,7 @@ class TestScene(Scene):
 			'i am him',
 			10,
 			240,
-			48*3,
+			self.window.width / 4,
 			self,
 		)
 
@@ -44,14 +43,20 @@ class TestScene(Scene):
 			group=self.UI_group,
 		)
 
-	def update(self, dt): ...
+	def update(self, dt: float) -> None: ...
 
-	def change_img(self, dt): ...
+	def on_key_press(self, symbol: int, modifiers: int) -> bool:
+		if symbol == key.N:
+			self.change_scene('Notebook', self.name)
+			return True
+		return False
 
-	def enable(self, *args: Any, **kwargs: Any) -> None:
+	def enable(self, update_translations: bool = False) -> None:
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
-		pyglet.clock.schedule_interval(self.change_img, 1)
+		self.window.push_handlers(self.on_key_press)
+		self.sentence.enable(update_translations)
 
 	def disable(self) -> None:
 		pyglet.clock.unschedule(self.update)
-		pyglet.clock.unschedule(self.change_img)
+		self.window.remove_handlers(self.on_key_press)
+		self.sentence.disable()
