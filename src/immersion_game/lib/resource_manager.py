@@ -48,7 +48,7 @@ def load_spritesheet(file_path: str) -> tuple[SpriteSheet, dict[str, Any]]:
 
 	# Load spritesheet
 	spritesheet = SpriteSheet(
-		path.with_suffix('.png'), 8, 8, top_down=True, atlas=False
+		path.with_suffix('.png'), 1, 7, top_down=True, atlas=False
 	)
 
 	# Load json
@@ -67,11 +67,11 @@ pyglet.resource.path = [str(ASSETS)]
 pyglet.resource.reindex()  # type: ignore[no-untyped-call]
 
 assets = Assets()
-assets.radical_manager = RadicalManager(*load_spritesheet('Icons_Alchemy2'))
+assets.radical_manager = RadicalManager(*load_spritesheet('radicals'))
 set_min_mag_nearest(assets.radical_manager.spritesheet.img)
 
 _user_dict = {} # type: ignore[var-annotated]
-_system_dict = {'Moon': 'i', '4u': 'am', 'Court|+7': 'him'}
+_system_dict = {'sun': 'sun', 'moon': 'moon'}
 assets.character_manager = CharacterManager(
 	_user_dict, _system_dict, assets.radical_manager
 )

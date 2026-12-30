@@ -44,7 +44,7 @@ class CharacterManager:
 		self.system_reverse_dict = {v: k for k, v in system_dict.items()}
 		self.radical_manager = radical_manager
 
-		self.chars = ('Court|+7',)  # radical_manager.radicals
+		self.chars = ()  # radical_manager.radicals
 		self.all_chars = radical_manager.radicals + self.chars
 
 		self.char_to_radicals = {char: char.split('|') for char in self.chars}

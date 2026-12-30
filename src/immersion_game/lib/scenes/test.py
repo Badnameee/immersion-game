@@ -27,7 +27,7 @@ class TestScene(Scene):
 
 		self.sentence = Sentence(
 			'TestSentence',
-			'i am him',
+			'sun moon',
 			10,
 			240,
 			self.window.width / 4,
